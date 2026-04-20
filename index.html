@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Air Pollution Awareness Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+    }
+
+    header {
+        background: #2c3e50;
+        color: white;
+        padding: 15px;
+        font-size: 24px;
+    }
+
+    .container {
+        width: 90%;
+        margin: auto;
+        margin-top: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+
+    ul {
+        text-align: left;
+        display: inline-block;
+    }
+
+    .status {
+        font-size: 20px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    🌍 Air Pollution Awareness Dashboard
+</header>
+
+<div class="container">
+
+    <!-- AQI Chart -->
+    <div class="card">
+        <h2>AQI Trend</h2>
+        <canvas id="aqiChart"></canvas>
+    </div>
+
+    <!-- Current AQI Status -->
+    <div class="card">
+        <h2>Current AQI Status</h2>
+        <div id="currentAQI" class="status"></div>
+    </div>
+
+    <!-- Health Impact -->
+    <div class="card">
+        <h2>Health Impact of AQI</h2>
+        <ul>
+            <li>0–50: Good 😊 – No risk</li>
+            <li>51–100: Moderate 😐 – Minor issues</li>
+            <li>101–200: Unhealthy 😷 – Breathing discomfort</li>
+            <li>201–300: Very Unhealthy 🤢 – Health warnings</li>
+            <li>301+: Hazardous ☠️ – Serious danger</li>
+        </ul>
+    </div>
+
+    <!-- Insight -->
+    <div class="card">
+        <h2>Insights</h2>
+        <p id="insightText"></p>
+    </div>
+
+</div>
+
+<script>
+fetch('data.json')
+.then(response => response.json())
+.then(data => {
+
+    const ctx = document.getElementById('aqiChart').getContext('2d');
+
+    // Create chart
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.dates,
+            datasets: [{
+                label: 'AQI Level',
+                data: data.aqi,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        }
+    });
+
+    // Current AQI
+    const latestAQI = data.aqi[data.aqi.length - 1];
+    let status = "";
+
+    if (latestAQI <= 50) status = "Good 😊";
+    else if (latestAQI <= 100) status = "Moderate 😐";
+    else if (latestAQI <= 200) status = "Unhealthy 😷";
+    else if (latestAQI <= 300) status = "Very Unhealthy 🤢";
+    else status = "Hazardous ☠️";
+
+    document.getElementById("currentAQI").innerHTML =
+        `AQI: ${latestAQI} (${status})`;
+
+    // Insight
+    let trend = "";
+    if (latestAQI > data.aqi[0]) {
+        trend = "Air quality is getting worse over time.";
+    } else {
+        trend = "Air quality is improving.";
+    }
+
+    document.getElementById("insightText").innerText = trend;
+
+});
+</script>
+
+</body>
+</html>
